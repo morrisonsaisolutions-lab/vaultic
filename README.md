@@ -1,5 +1,7 @@
 # Vaultic
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/morrisonsaisolutions-lab/vaultic)](https://m8ven.ai/mcp/morrisonsaisolutions-lab/vaultic?s=readme) [![Launch Llama Tools](https://tools.launchllama.co/featured-badge.png?v=2)](https://tools.launchllama.co/products/vaultic?utm_source=badge&utm_medium=referral)
+
 **Encrypted, local memory your AI agent keeps between sessions.**
 
 Vaultic is a local-first MCP memory server. It stores transcripts, searchable memories, a knowledge graph and a relationship ledger in SQLite on your own machine, with supported content fields encrypted at rest using AES-256-GCM. No account, no telemetry, no licence server.
