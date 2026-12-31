@@ -1,97 +1,115 @@
 # Vaultic
 
-[![M8ven Score](https://m8ven.ai/badge/mcp/morrisonsaisolutions-lab/vaultic)](https://m8ven.ai/mcp/morrisonsaisolutions-lab/vaultic?s=readme)
+**Encrypted, local memory your AI agent keeps between sessions.**
 
-**Persistent, private memory for any MCP-compatible AI agent.**
+Vaultic is a local-first MCP memory server. It stores transcripts, searchable memories, a knowledge graph and a relationship ledger in SQLite on your own machine, with supported content fields encrypted at rest using AES-256-GCM. No account, no telemetry, no licence server.
 
-Transcripts, searchable memories, a knowledge graph, and a relationship ledger — all in one local SQLite file on your own machine. No cloud, no telemetry, no account.
+Current release: **0.1.5** · Linux x64, Windows x64, macOS Apple Silicon, macOS Intel · €109.75 + VAT (€135 incl. Irish VAT)
 
-[![Launch Llama Tools](https://tools.launchllama.co/featured-badge.png?v=2)](https://tools.launchllama.co/products/vaultic?utm_source=badge&utm_medium=referral)
+<!-- PLACEHOLDER: 30–60s demo. Register Vaultic in an MCP client, save a harmless test fact with remember, open a fresh session, ask for it back, then open the desktop viewer with open_gui. Use real output only. -->
 
-## What it does
+## Benchmark
 
-Vaultic is an MCP server that gives any MCP-compatible AI agent a memory that survives between sessions. It stores four kinds of data:
+On the public LoCoMo benchmark (1,527 questions), Vaultic's first result contained the relevant evidence 54.75% of the time, against 40.73% for Mem0 OSS 2.2.1. Within the first 20 results: 85.99% against 82.38%. Mem0 was faster (median retrieval 49.61 ms against 365.16 ms).
+
+- This was our own internal run on development source, not the final 0.1.5 customer package, and it has not been independently reproduced.
+- Vaultic used its reranker; Mem0 ran with reranking off.
+- It measures whether the right evidence comes back, not the answer a language model gives from it.
+
+Full method, charts and limits: [benchmark results](https://morrisonsaisolutions.ie/benchmarks/)
+
+## What it stores
 
 | Kind | What it is |
 |------|-----------|
-| **Transcripts** | Raw, verbatim conversation record. Append-only. |
-| **Memories** | Distilled facts, preferences, summaries and events, found with hybrid search and de-duplicated automatically. |
-| **Knowledge graph** | Named entities, typed relations and free-text observations. |
-| **Relationship ledger** | What the agent believes about the user, itself and the relationship, each claim linked to its evidence. |
+| **Transcripts** | Source conversation records. |
+| **Memories** | Distilled facts, preferences, decisions and next steps, found with hybrid search. |
+| **Knowledge graph** | People, projects and ideas, and the links between them. |
+| **Relationship ledger** | Claims linked to their evidence. |
 
-Plus: commitments and repairs tracking, reflections, working state, boundaries, intentions, sentiment hypotheses, artifact storage, retention policies, and a full audit log.
+Corrections keep their history: an outdated memory can be superseded and a ledger claim refuted, and forgetting archives a memory rather than silently erasing it.
 
-## 108 tools across 5 packs
+## Tools: 36 by default, 111 in the full set
 
-| Pack | Tools | What it covers |
-|------|-------|---------------|
-| **core** | 31 | Transcripts, memory CRUD, recall, knowledge graph, reflections, commitments, repairs, sentiment, working state, session lifecycle |
-| **memory** | 18 | Conversation history, consolidation, extraction rules, agent profiles, user profiles, tags, intentions, learning proposals |
-| **graph** | 12 | Graph reads, temporal queries, evidence provenance, episode tracking, conflict detection, contamination checks |
-| **artifacts** | 10 | File/image storage with versioning, experience short-term memory, quarantine and producer management |
-| **admin** | 37 | Backup/restore, import/export, retention policies, consent management, boundaries, search index, diagnostics, persona deletion |
+By default Vaultic loads 36 MCP tools: 34 core tools plus 2 routers that let the agent find and call the rest. The full set is 111. Your client controls how tool descriptions enter its context.
 
-Your agent sees 31 core tools by default and reaches the rest through a built-in menu, so they don't fill its context window.
+The tools you will use day to day:
 
-## Key features
+| Tool | What it does |
+|------|--------------|
+| `remember` | Save a useful fact, decision or next step. |
+| `recall` | Find saved information with semantic and encrypted keyword search. |
+| `retrieve_context` | Bring relevant memories, graph context and available source evidence into the current task. |
+| `open_gui` | Open the desktop viewer so you can inspect your local memory. |
 
-- **Local-first** — everything lives in a single SQLite file on your device
-- **Encrypted at rest** — AES-256-GCM before anything touches disk
-- **Personas** — each agent gets its own identity, goals, values, and memory, scoped by user
-- **Nothing silently overwritten** — corrections refute and replace, forgetting archives, commitments are tracked
-- **Hybrid search** — semantic (meaning-based) + encrypted keyword search
-- **Automatic de-duplication** — new memories checked against existing ones
-- **Works offline** — embedded model included, no external API calls needed
-- **Audit log** — append-only record of every read and write
-- **Standard MCP** — stdio transport (HTTP also available), works with Claude, any MCP client
+## Search
+
+Semantic retrieval works alongside encrypted keyword search. Keyword search supports English word-form matching and bounded prefixes, not positional phrase search.
+
+## Security and privacy limits
+
+- **Local storage.** Memories and supporting records stay in local stores on your machine. There is no required Vaultic cloud account, telemetry or licence server.
+- **Encrypted content.** Supported content fields are encrypted at rest with AES-256-GCM by default. Keys are kept separately from the data.
+- **What is not encrypted.** Metadata, embeddings and keyed keyword fingerprints are not covered, so this is not whole-database encryption.
+- **Your AI client.** Your client may send retrieved context to its model provider. If you configure an external embedding API, content is sent to the provider you choose.
+- **Backups.** Back up all configured local stores and the separate encryption keys. Lost keys cannot be recovered.
+- **Offline.** Each package bundles its own Python runtime, dependencies and the default embedding model, so installation and normal operation need no internet connection.
+
+Details: [privacy policy](https://morrisonsaisolutions.ie/legal/privacy/)
 
 ## Requirements
 
-- Linux (Windows coming soon, macOS untested)
-- Python 3.12+ with SQLite 3.51.3+ (install guide uses `uv` with Python 3.13)
-- Internet connection once at install time, then fully offline
+- One of: Linux x64, Windows x64, macOS Apple Silicon, macOS Intel.
+- An AI app that supports MCP over stdio.
+- No system Python, uv or internet connection is needed for installation.
+- The desktop viewer needs a local graphical desktop.
 
-## Getting started
+## Platforms
 
-After purchase, install with pip using the included step-by-step instructions, then register globally:
+The Windows and Mac packages are built and checked, not yet tested on real Windows/Mac hardware. The Mac desktop interface has not been tested on a physical Mac, and the Mac packages are not Apple-notarised.
 
-```json
-{
-  "mcpServers": {
-    "vaultic": {
-      "command": "vaultic-mcp"
+## Install and connect
+
+1. **Download** Vaultic 0.1.5 from your Gumroad purchase and extract the package for your system. The package includes the embedding model, an Agent Manual and reference hooks.
+2. **Install** with the included offline installer, following INSTALL.txt.
+3. **Register** the installed `vaultic-mcp` command in your MCP client, at user/global scope if you want it in every project. The installer does not change any client configuration. Client formats vary; this example is for clients that use `mcpServers`:
+
+    {
+      "mcpServers": {
+        "vaultic": {
+          "command": "/ABSOLUTE/PATH/TO/vaultic-mcp"
+        }
+      }
     }
-  }
-}
-```
 
-Your download includes an **Agent Manual** written to your AI agent, covering all 108 tools, triggers, hooks and skills, plus a rulebook skill and reference hooks for Claude Code.
+4. **Set up capture and recall.** Registration makes the tools available. Automatic capture and recall also need a working host integration. The included reference hooks cover Claude Code; other hosts need their own supported configuration. You can give the Agent Manual to your AI assistant and let it help. Your AI app may ask you to approve some steps.
+5. **Test it.** Save a harmless test fact, open a new session and ask for it.
 
-## Pricing
-
-**€135 one-off.** No subscription, no recurring fees. All 0.x updates included. 14-day refund policy.
-
-**[Buy Vaultic →](https://morrisonsaisolutions.lemonsqueezy.com/checkout/buy/6b51fced-3ffa-4a02-8e04-1caddf4cd045)**
+Vaultic speaks MCP over stdio or configured loopback HTTP.
 
 ## Honest limitations
 
-- Back up your encryption keys — we can't recover them
-- Keyword search matches whole words only (no stemming or prefix)
-- Relationship safety check is a pattern list, not a semantic classifier
-- De-duplication and decay are heuristics, not verified understanding
-- Built for one local user, not multi-tenant
-- File-permission hardening tested on Linux only
+- Recall, de-duplication and contradiction detection use heuristics. They do not guarantee complete recall or understanding.
+- Automatic capture depends on host events and configuration. Interruptions or unavailable storage can leave gaps.
+- Built for one local user. Persona and user scopes do not provide multi-tenant authorisation.
+- Encrypted keyword search supports English word-form matching and bounded prefixes, not positional phrase search.
+- The relationship safety check is a pattern list, not a semantic classifier.
+- Windows and Mac packages are built and checked, not yet tested on real Windows/Mac hardware.
 
-[See our recall benchmark results →](https://morrisonsaisolutions.ie/benchmarks/)
+## Pricing
+
+**€109.75 + VAT (€135 incl. Irish VAT).** One payment, no subscription. All 0.x updates included. Per-person licence. 14-day money-back guarantee.
+
+**[Buy Vaultic on Gumroad →](https://morrisonai.gumroad.com/l/wwrjzs)**
 
 ## Links
 
-- **Website:** [morrisonsaisolutions.ie](https://morrisonsaisolutions.ie/)
 - **Product page:** [morrisonsaisolutions.ie/products/vaultic/](https://morrisonsaisolutions.ie/products/vaultic/)
 - **Support:** [morrisonsaisolutions.ie/support/](https://morrisonsaisolutions.ie/support/)
+- **Refund policy:** [morrisonsaisolutions.ie/legal/refund/](https://morrisonsaisolutions.ie/legal/refund/)
 
-## License
+## Licence
 
 Vaultic is commercial software. See the [EULA](https://morrisonsaisolutions.ie/legal/eula/) for terms.
 
-Built by [Morrisons AI Solutions](https://morrisonsaisolutions.ie/).
+Built by [Morrisons AI Solutions](https://morrisonsaisolutions.ie/), Boyle, Co. Roscommon, Ireland.
